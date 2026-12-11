@@ -1,0 +1,33 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: file-converter
+    environment:
+      POSTGRES_DB: file-converter
+      POSTGRES_USER: file-converter_user
+      POSTGRES_PASSWORD: file-converter
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  kafka:
+    image: apache/kafka:4.4.0
+    ports:
+      - "9092:9092"
+
+  minio:
+    image: pgsty/minio:latest
+    command: server /data --console-address ":9001"
+    ports:
+      - "9000:9000"   # S3 API
+      - "9001:9001"   # веб-консоль
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    volumes:
+      - minio_data:/data
+
+volumes:
+  postgres_data:
+  minio_data:
